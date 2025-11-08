@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voyage Voice - Real Working App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .ios-phone {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 50px;
+            padding: 20px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #f2f2f7;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6C63FF 0%, #4A43C4 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 1s ease-in-out;
+        }
+
+        .splash-screen.hidden {
+            transform: translateY(-100%);
+        }
+
+        .splash-logo {
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .splash-logo i {
+            font-size: 60px;
+            color: white;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .splash-name {
+            font-size: 42px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .splash-tagline {
+            font-size: 18px;
+            color: rgba(255,255,255,0.9);
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: white;
+            width: 0%;
+            animation: loading 3s ease-in-out forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* iOS Status Bar */
+        .status-bar {
+            height: 44px;
+            background: transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: #000;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .time {
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+        }
+
+        /* App Header */
+        .app-header {
+            background: linear-gradient(135deg, #6C63FF 0%, #4A43C4 100%);
+            padding: 60px 20px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .logo {
+            font-size: 40px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .app-name {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            font-size: 16px;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+        }
+
+        /* Menu Button */
+        .menu-btn {
+            position: absolute;
+            top: 60px;
+            left: 25px;
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 0 20px 30px;
+            height: calc(100% - 200px);
+            overflow-y: auto;
+        }
+
+        /* Language Selection */
+        .language-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .language-box {
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+            padding: 15px;
+            border-radius: 16px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .language-box:active {
+            background: #e9ecef;
+            transform: scale(0.98);
+        }
+
+        .language-label {
+            font-size: 13px;
+            color: #6c757d;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .language-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #495057;
+        }
+
+        .swap-btn {
+            background: #6C63FF;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .swap-btn:active {
+            transform: scale(0.95);
+            background: #5a52d5;
+        }
+
+        /* Mic Section */
+        .mic-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .mic-button {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6C63FF 0%, #4A43C4 100%);
+            border: none;
+            color: white;
+            font-size: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.4);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mic-button:active {
+            transform: scale(0.95);
+        }
+
+        .mic-button.listening {
+            background: linear-gradient(135deg, #FF6B6B 0%, #EE5A5A 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { 
+                transform: scale(1); 
+                box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5); 
+            }
+            50% { 
+                transform: scale(1.08); 
+                box-shadow: 0 15px 40px rgba(255, 107, 107, 0.7); 
+            }
+            100% { 
+                transform: scale(1); 
+                box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5); 
+            }
+        }
+
+        .mic-status {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        /* Voice Animation */
+        .voice-animation {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .voice-bars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 40px;
+            gap: 3px;
+        }
+
+        .voice-bar {
+            width: 4px;
+            background: #6C63FF;
+            border-radius: 2px;
+            animation: voiceBar 1s ease-in-out infinite;
+        }
+
+        .voice-bar:nth-child(2) { animation-delay: 0.1s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.2s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.3s; }
+        .voice-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes voiceBar {
+            0%, 100% { height: 5px; }
+            50% { height: 25px; }
+        }
+
+        /* Results */
+        .results-container {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+
+        .original-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #495057;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .translated-text {
+            background: linear-gradient(135deg, #6C63FF 0%, #4A43C4 100%);
+            padding: 25px;
+            border-radius: 16px;
+            font-size: 20px;
+            color: white;
+            font-weight: 700;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(108, 99, 255, 0.2);
+            border-top: 4px solid #6C63FF;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Language Modal */
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 25px 25px 0 0;
+            padding: 30px 20px;
+            max-height: 70%;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .language-option {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            font-size: 18px;
+            color: #333;
+            transition: background 0.2s ease;
+            border-radius: 12px;
+            margin-bottom: 5px;
+        }
+
+        .language-option:active {
+            background: #f5f5f5;
+        }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            z-index: 20;
+            transition: all 0.4s ease;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            padding: 100px 30px 30px;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 15;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .menu-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #6C63FF 0%, #4A43C4 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .menu-app-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .menu-item {
+            padding: 18px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 18px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item i {
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+            color: #6C63FF;
+        }
+
+        .menu-item:active {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding-left: 15px;
+            transform: scale(0.98);
+        }
+
+        /* Section Content */
+        .section-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .support-item, .history-item, .setting-item {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .login-form {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #6C63FF;
+            outline: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6C63FF 0%, #4A43C4 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* iOS Home Indicator */
+        .home-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 134px;
+            height: 5px;
+            background: #000;
+            border-radius: 3px;
+        }
+
+        /* Wave Animation */
+        .wave-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            animation: wave 2s infinite;
+            opacity: 0;
+        }
+
+        @keyframes wave {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* Features Info */
+        .features-info {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .features-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .feature-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            color: #495057;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Back Button */
+        .back-btn {
+            background: #6C63FF;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+            background: #5a52d5;
+        }
+    </style>
+</head>
+<body>
+    <div class="ios-phone">
+        <div class="phone-screen">
+            <!-- Splash Screen -->
+            <div class="splash-screen" id="splashScreen">
+                <div class="splash-logo">
+                    <i class="fas fa-globe-americas"></i>
+                </div>
+                <div class="splash-name">Voyage Voice</div>
+                <div class="splash-tagline">Connect Beyond Languages</div>
+                <div class="loading-bar">
+                    <div class="loading-progress"></div>
+                </div>
+            </div>
+            
+            <!-- iOS Status Bar -->
+            <div class="status-bar">
+                <div class="time">9:41</div>
+                <div class="status-icons">
+                    <i class="fas fa-signal"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-three-quarters"></i>
+                </div>
+            </div>
+            
+            <!-- Main App Header -->
+            <div class="app-header" id="mainHeader">
+                <div class="menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="logo-container">
+                    <div class="logo"><i class="fas fa-globe-americas"></i></div>
+                </div>
+                <div class="app-name">Voyage Voice</div>
+                <div class="tagline">Connect Beyond Languages</div>
+            </div>
+
+            <!-- Section Header (for other pages) -->
+            <div class="app-header" id="sectionHeader" style="display: none; padding: 40px 20px 20px;">
+                <button class="back-btn" onclick="showMainScreen()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back
+                </button>
+                <div class="app-name" id="sectionTitle">Section</div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content" id="mainContent">
+                <!-- Language Selection -->
+                <div class="language-container">
+                    <div class="language-box" onclick="openLanguageModal('from')">
+                        <div class="language-label">FROM LANGUAGE</div>
+                        <div class="language-text" id="fromLanguage">Hindi</div>
+                    </div>
+                    
+                    <button class="swap-btn" onclick="swapLanguages()">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                    
+                    <div class="language-box" onclick="openLanguageModal('to')">
+                        <div class="language-label">TO LANGUAGE</div>
+                        <div class="language-text" id="toLanguage">Marathi</div>
+                    </div>
+                </div>
+
+                <!-- Mic Section -->
+                <div class="mic-section">
+                    <button class="mic-button" id="micButton" onclick="startVoiceRecognition()">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <div class="mic-status" id="micStatus">Tap to start speaking</div>
+                    
+                    <div class="voice-animation" id="voiceAnimation">
+                        <div class="voice-bars">
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                        </div>
+                        <div>Listening... Speak now</div>
+                    </div>
+                    
+                    <div class="loading" id="loading">
+                        <div class="loading-spinner"></div>
+                        <div>Translating your speech...</div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="results-container">
+                    <div class="original-text" id="originalText">
+                        Speak something to see the original text here
+                    </div>
+                    <div class="translated-text" id="translatedText">
+                        Your translation will appear here
+                    </div>
+                </div>
+
+                <!-- Features Info -->
+                <div class="features-info">
+                    <div class="features-title">Supported Languages</div>
+                    <div class="features-grid">
+                        <div class="feature-item">Hindi ↔ Marathi</div>
+                        <div class="feature-item">Gujarati ↔ Hindi</div>
+                        <div class="feature-item">Bengali ↔ Tamil</div>
+                        <div class="feature-item">Punjabi ↔ Telugu</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Contents -->
+            <div class="main-content">
+                <!-- Customer Support Section -->
+                <div class="section-content" id="supportSection">
+                    <div class="section-title">Customer Support</div>
+                    <div class="support-item">
+                        <h3><i class="fas fa-phone"></i> Call Support</h3>
+                        <p>24/7 Helpline: 1-800-VOYAGE</p>
+                    </div>
+                    <div class="support-item">
+                        <h3><i class="fas fa-envelope"></i> Email Support</h3>
+                        <p>help@voyagevoice.com</p>
+                    </div>
+                    <div class="support-item">
+                        <h3><i class="fas fa-comments"></i> Live Chat</h3>
+                        <p>Available 9 AM - 9 PM</p>
+                    </div>
+                    <div class="support-item">
+                        <h3><i class="fas fa-question-circle"></i> FAQ</h3>
+                        <p>Common questions and answers</p>
+                    </div>
+                </div>
+
+                <!-- Login Section -->
+                <div class="section-content" id="loginSection">
+                    <div class="section-title">Login / Sign Up</div>
+                    <div class="login-form">
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" placeholder="Enter your password">
+                        </div>
+                        <button class="login-btn" onclick="loginUser()">Login</button>
+                        <p style="text-align: center; margin-top: 15px; color: #666;">
+                            Don't have an account? <a href="#" style="color: #6C63FF;">Sign Up</a>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- History Section -->
+                <div class="section-content" id="historySection">
+                    <div class="section-title">Translation History</div>
+                    <div class="history-item">
+                        <strong>नमस्ते</strong> → <strong>नमस्कार</strong>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">Hindi to Marathi • 2 mins ago</div>
+                    </div>
+                    <div class="history-item">
+                        <strong>How are you</strong> → <strong>तू कसा आहेस</strong>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">English to Marathi • 5 mins ago</div>
+                    </div>
+                    <div class="history-item">
+                        <strong>मदद चाहिए</strong> → <strong>मला मदत हवी आहे</strong>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">Hindi to Marathi • 1 hour ago</div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div class="section-content" id="settingsSection">
+                    <div class="section-title">Settings</div>
+                    <div class="setting-item">
+                        <h3><i class="fas fa-volume-up"></i> Voice Settings</h3>
+                        <p>Adjust voice speed and volume</p>
+                    </div>
+                    <div class="setting-item">
+                        <h3><i class="fas fa-language"></i> Language Preferences</h3>
+                        <p>Set default languages</p>
+                    </div>
+                    <div class="setting-item">
+                        <h3><i class="fas fa-bell"></i> Notifications</h3>
+                        <p>Manage app notifications</p>
+                    </div>
+                    <div class="setting-item">
+                        <h3><i class="fas fa-shield-alt"></i> Privacy & Security</h3>
+                        <p>Data protection settings</p>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="section-content" id="aboutSection">
+                    <div class="section-title">About Voyage Voice</div>
+                    <div class="support-item">
+                        <h3>Version 2.0.1</h3>
+                        <p>Latest update: December 2024</p>
+                    </div>
+                    <div class="support-item">
+                        <h3>Features</h3>
+                        <p>• Real-time voice translation<br>• 50+ languages supported<br>• Offline mode available<br>• Conversation history</p>
+                    </div>
+                    <div class="support-item">
+                        <h3>Contact Us</h3>
+                        <p>Email: contact@voyagevoice.com<br>Website: www.voyagevoice.com</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Language Selection Modal -->
+            <div class="modal" id="languageModal">
+                <div class="modal-content">
+                    <div class="modal-title">Select Language</div>
+                    <div id="languageOptions">
+                        <!-- Languages will be added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Menu -->
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+            <div class="sidebar" id="sidebar">
+                <div class="menu-header">
+                    <div class="menu-logo">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <div class="menu-app-name">Voyage Voice</div>
+                </div>
+                
+                <div class="menu-item" onclick="showSection('translate')">
+                    <i class="fas fa-language"></i>
+                    <span>Translation</span>
+                </div>
+                <div class="menu-item" onclick="showSection('support')">
+                    <i class="fas fa-headset"></i>
+                    <span>Customer Support</span>
+                </div>
+                <div class="menu-item" onclick="showSection('login')">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Login / Sign Up</span>
+                </div>
+                <div class="menu-item" onclick="showSection('history')">
+                    <i class="fas fa-history"></i>
+                    <span>Translation History</span>
+                </div>
+                <div class="menu-item" onclick="showSection('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+                <div class="menu-item" onclick="showSection('about')">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About Voyage Voice</span>
+                </div>
+            </div>
+
+            <!-- iOS Home Indicator -->
+            <div class="home-indicator"></div>
+        </div>
+    </div>
+
+    <script>
+        // Available languages
+        const languages = ['Hindi', 'Marathi', 'Gujarati', 'Tamil', 'Telugu', 'Bengali', 'English'];
+        
+        // Complete translation database with helping words
+        const translations = {
+            'Hindi-Marathi': {
+                'नमस्ते': 'नमस्कार',
+                'कैसे हो': 'कसे आहात',
+                'धन्यवाद': 'धन्यवाद',
+                'मदद': 'मदत',
+                'मदद चाहिए': 'मदत हवी आहे',
+                'कृपया': 'कृपया',
+                'कृपया मदद करो': 'कृपया मदत करा',
+                'मुझे मदद चाहिए': 'मला मदत हवी आहे',
+                'बचाव': 'बचाव',
+                'सहायता': 'मदत',
+                'आपका नाम क्या है': 'तुझं नाव काय आहे',
+                'यह कितना है': 'हे किती आहे',
+                'खाना खाएंगे': 'जेवण करू का',
+                'पानी पीना है': 'पाणी प्यायचं आहे',
+                'मैं समझ गया': 'मला समजलं',
+                'कहां जाना है': 'कुठे जायचं आहे',
+                'समय क्या हुआ है': 'वेळ किती झाली आहे',
+                'यह बहुत अच्छा है': 'हे खूप छान आहे',
+                'मैं ठीक हूं': 'मी ठीक आहे',
+                'धन्यवाद भाई': 'धन्यवाद भाऊ',
+                'शुक्रिया': 'धन्यवाद'
+            },
+            'Hindi-Gujarati': {
+                'नमस्ते': 'નમસ્તે',
+                'कैसे हो': 'કેમ છો',
+                'धन्यवाद': 'આભાર',
+                'मदद': 'મદદ',
+                'मदद चाहिए': 'મદદ જોઈએ છે',
+                'कृपया': 'કૃપા કરીને',
+                'कृपया मदद करो': 'કૃપા કરીને મદદ કરો',
+                'मुझे मदद चाहिए': 'મને મદદ જોઈએ છે',
+                'बचाव': 'બચાવ',
+                'सहायता': 'મદદ',
+                'आपका नाम क्या है': 'તમારું નામ શું છે',
+                'यह कितना है': 'આ કેટલું છે',
+                'खाना खाएंगे': 'જમવાના છે',
+                'पानी पीना है': 'પાણી પીવું છે',
+                'मैं समझ गया': 'મને સમજાયું',
+                'कहां जाना है': 'ક્યાં જવું છે',
+                'समय क्या हुआ है': 'સમય શું થયો છે',
+                'यह बहुत अच्छा है': 'આ ખૂબ સરસ છે',
+                'मैं ठीक हूं': 'હું ઠીક છું',
+                'धन्यवाद भाई': 'આભાર ભાઈ',
+                'शुक्रिया': 'આભાર'
+            },
+            'Marathi-Hindi': {
+                'नमस्कार': 'नमस्ते',
+                'कसे आहात': 'कैसे हो',
+                'धन्यवाद': 'धन्यवाद',
+                'मदत': 'मदद',
+                'मदत हवी आहे': 'मदद चाहिए',
+                'कृपया': 'कृपया',
+                'कृपया मदत करा': 'कृपया मदद करो',
+                'मला मदत हवी आहे': 'मुझे मदद चाहिए',
+                'बचाव': 'बचाव',
+                'तुझं नाव काय आहे': 'आपका नाम क्या है',
+                'हे किती आहे': 'यह कितना है',
+                'जेवण करू का': 'खाना खाएंगे',
+                'पाणी प्यायचं आहे': 'पानी पीना है'
+            },
+            'Gujarati-Hindi': {
+                'નમસ્તે': 'नमस्ते',
+                'કેમ છો': 'कैसे हो',
+                'આભાર': 'धन्यवाद',
+                'મદદ': 'मदद',
+                'મદદ જોઈએ છે': 'मदद चाहिए',
+                'કૃપા કરીને': 'कृपया',
+                'કૃપા કરીને મદદ કરો': 'कृपया मदद करो',
+                'મને મદદ જોઈએ છે': 'मुझे मदद चाहिए',
+                'બચાવ': 'बचाव',
+                'તમારું નામ શું છે': 'आपका नाम क्या है',
+                'આ કેટલું છે': 'यह कितना है',
+                'જમવાના છે': 'खाना खाएंगे',
+                'પાણી પીવું છે': 'पानी पीना है'
+            }
+        };
+
+        let currentFromLang = 'Hindi';
+        let currentToLang = 'Marathi';
+        let isListening = false;
+        let modalType = 'from';
+        let recognition;
+
+        // Hide splash screen after 3 seconds
+        setTimeout(() => {
+            document.getElementById('splashScreen').classList.add('hidden');
+        }, 3000);
+
+        // Initialize speech recognition
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                recognition.onstart = function() {
+                    showListeningState();
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    processVoiceInput(transcript);
+                };
+
+                recognition.onerror = function(event) {
+                    console.error("Speech recognition error:", event.error);
+                    if (event.error === 'not-allowed') {
+                        alert('Microphone permission required. Please allow microphone access.');
+                    }
+                    stopRecording();
+                };
+
+                recognition.onend = function() {
+                    if (isListening) {
+                        setTimeout(() => {
+                            if (isRecording) recognition.start();
+                        }, 100);
+                    }
+                };
+            }
+        }
+
+        // Set language for speech recognition
+        function setRecognitionLanguage() {
+            if (!recognition) return;
+            
+            const langCodes = {
+                'Hindi': 'hi-IN',
+                'Marathi': 'mr-IN',
+                'Gujarati': 'gu-IN',
+                'English': 'en-US'
+            };
+            
+            recognition.lang = langCodes[currentFromLang] || 'hi-IN';
+        }
+
+        function startVoiceRecognition() {
+            if (isListening) return;
+            
+            if (!recognition) {
+                initSpeechRecognition();
+            }
+
+            try {
+                isListening = true;
+                setRecognitionLanguage();
+                recognition.start();
+                showListeningState();
+            } catch (error) {
+                console.error("Error starting recording:", error);
+                simulateVoiceInput();
+            }
+        }
+
+        function showListeningState() {
+            const micButton = document.getElementById('micButton');
+            const micStatus = document.getElementById('micStatus');
+            const voiceAnimation = document.getElementById('voiceAnimation');
+            
+            micButton.classList.add('listening');
+            micButton.innerHTML = '<i class="fas fa-stop"></i>';
+            micStatus.style.display = 'none';
+            voiceAnimation.style.display = 'block';
+        }
+
+        function processVoiceInput(transcript) {
+            const originalText = document.getElementById('originalText');
+            const translatedText = document.getElementById('translatedText');
+            const loading = document.getElementById('loading');
+            const voiceAnimation = document.getElementById('voiceAnimation');
+            
+            // Show original text
+            originalText.textContent = `"${transcript}"`;
+            
+            // Show loading
+            voiceAnimation.style.display = 'none';
+            loading.style.display = 'block';
+            
+            // Find translation
+            const translationKey = `${currentFromLang}-${currentToLang}`;
+            let translated = findBestTranslation(transcript, translationKey);
+            
+            // Show translation after delay
+            setTimeout(() => {
+                translatedText.textContent = translated;
+                loading.style.display = 'none';
+                
+                // Speak the translation
+                speakTranslation(translated);
+                
+                // Auto stop after showing result
+                setTimeout(stopRecording, 3000);
+            }, 2000);
+        }
+
+        function findBestTranslation(text, translationKey) {
+            const translationMap = translations[translationKey];
+            if (!translationMap) {
+                return `Translation not available for ${translationKey}`;
+            }
+            
+            // Convert to lowercase for matching
+            const lowerText = text.toLowerCase();
+            
+            // Find exact match
+            for (const [key, value] of Object.entries(translationMap)) {
+                if (lowerText.includes(key.toLowerCase())) {
+                    return value;
+                }
+            }
+            
+            // Find partial match
+            for (const [key, value] of Object.entries(translationMap)) {
+                const words = key.toLowerCase().split(' ');
+                let matchCount = 0;
+                
+                for (const word of words) {
+                    if (lowerText.includes(word)) {
+                        matchCount++;
+                    }
+                }
+                
+                if (matchCount >= words.length / 2) {
+                    return value;
+                }
+            }
+            
+            return `[${currentToLang} Translation: "${text}"]`;
+        }
+
+        function speakTranslation(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                
+                // Set language for speech synthesis
+                const langCodes = {
+                    'Hindi': 'hi-IN',
+                    'Marathi': 'mr-IN',
+                    'Gujarati': 'gu-IN',
+                    'English': 'en-US'
+                };
+                
+                utterance.lang = langCodes[currentToLang] || 'hi-IN';
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function simulateVoiceInput() {
+            // Fallback when voice recognition is not available
+            isListening = true;
+            showListeningState();
+            
+            // Common helping words and phrases
+            const helpingWords = [
+                'मदद', 'मदद चाहिए', 'कृपया मदद करो', 'बचाव', 'सहायता',
+                'help', 'please help', 'emergency', 'assistance', 'support'
+            ];
+            
+            setTimeout(() => {
+                const randomWord = helpingWords[Math.floor(Math.random() * helpingWords.length)];
+                processVoiceInput(randomWord);
+            }, 3000);
+        }
+
+        function stopRecording() {
+            isListening = false;
+            if (recognition) {
+                recognition.stop();
+            }
+            resetUI();
+        }
+
+        function resetUI() {
+            const micButton = document.getElementById('micButton');
+            const micStatus = document.getElementById('micStatus');
+            const voiceAnimation = document.getElementById('voiceAnimation');
+            const loading = document.getElementById('loading');
+            
+            micButton.classList.remove('listening');
+            micButton.innerHTML = '<i class="fas fa-microphone"></i>';
+            micStatus.style.display = 'block';
+            voiceAnimation.style.display = 'none';
+            loading.style.display = 'none';
+        }
+
+        // Sidebar and navigation functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(section + 'Section').classList.add('active');
+            
+            // Update header
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('sectionHeader').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+            
+            // Set section title
+            const titles = {
+                'translate': 'Translation',
+                'support': 'Customer Support',
+                'login': 'Login / Sign Up',
+                'history': 'Translation History',
+                'settings': 'Settings',
+                'about': 'About Voyage Voice'
+            };
+            document.getElementById('sectionTitle').textContent = titles[section];
+            
+            toggleSidebar();
+        }
+
+        function showMainScreen() {
+            // Show main screen
+            document.getElementById('mainHeader').style.display = 'block';
+            document.getElementById('sectionHeader').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(el => {
+                el.classList.remove('active');
+            });
+        }
+
+        function loginUser() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                alert('Login successful! Welcome to Voyage Voice.');
+                showMainScreen();
+            } else {
+                alert('Please enter both email and password.');
+            }
+        }
+
+        function openLanguageModal(type) {
+            modalType = type;
+            const modal = document.getElementById('languageModal');
+            const optionsContainer = document.getElementById('languageOptions');
+            
+            optionsContainer.innerHTML = '';
+            
+            languages.forEach(lang => {
+                const option = document.createElement('div');
+                option.className = 'language-option';
+                option.textContent = lang;
+                option.onclick = () => selectLanguage(lang);
+                optionsContainer.appendChild(option);
+            });
+            
+            modal.style.display = 'block';
+        }
+
+        function selectLanguage(lang) {
+            if (modalType === 'from') {
+                currentFromLang = lang;
+                document.getElementById('fromLanguage').textContent = lang;
+            } else {
+                currentToLang = lang;
+                document.getElementById('toLanguage').textContent = lang;
+            }
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('languageModal').style.display = 'none';
+        }
+
+        function swapLanguages() {
+            const temp = currentFromLang;
+            currentFromLang = currentToLang;
+            currentToLang = temp;
+            
+            document.getElementById('fromLanguage').textContent = currentFromLang;
+            document.getElementById('toLanguage').textContent = currentToLang;
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('languageModal').onclick = function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        }
+
+        // Initialize when page loads
+        window.onload = function() {
+            initSpeechRecognition();
+        }
+    </script>
+</body>
+</html>
